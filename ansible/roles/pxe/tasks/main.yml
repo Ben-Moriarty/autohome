@@ -52,7 +52,7 @@
 #     group: caddy
 #     mode: "0640"
 #     remote_src: true
-#   notify: Reload caddy
+#   notify: Restart caddy
 
 # - name: Create caddy log early for alloy
 #   ansible.builtin.file:
@@ -88,23 +88,6 @@
 #     etype: user
 #     permissions: r
 #     state: present
-
-# - name: Setup dnsmasq
-#   ansible.builtin.copy:
-#     dest: /etc/dnsmasq.conf
-#     content: |
-#       port=0
-#       dhcp-range=192.168.0.0,proxy
-#       pxe-service=tag:!ipxe,x86-64_EFI,"EFI network boot",ipxe-amd64.efi
-#       pxe-service=tag:ipxe,x86-64_EFI,"iPXE",proxmox.ipxe
-#       dhcp-userclass=set:ipxe,iPXE
-#       enable-tftp
-#       tftp-root="/home/{{ ansible_user }}/proxmox-pxe-boot/pxe/tftp"
-#       log-queries
-#       log-dhcp
-#       log-facility=/var/log/dnsmasq.log
-#     mode: "0640"
-#   notify: Reload dnsmasq
 
 # - name: Create dnsmasq.log for alloy
 #   ansible.builtin.file:
@@ -182,18 +165,42 @@
 #     mode: "0600"
 #   no_log: true
 
+# - name: Setup dnsmasq
+#   ansible.builtin.copy:
+#     dest: /etc/dnsmasq.conf
+#     content: |
+#       port=0
+#       dhcp-range=192.168.0.0,proxy
+#       pxe-service=tag:!ipxe,x86-64_EFI,"EFI network boot",ipxe-amd64.efi
+#       pxe-service=tag:ipxe,x86-64_EFI,"iPXE",proxmox.ipxe
+#       dhcp-userclass=set:ipxe,iPXE
+#       enable-tftp
+#       tftp-root="/home/{{ ansible_user }}/proxmox-pxe-boot/pxe/tftp"
+#       log-queries
+#       log-dhcp
+#       log-facility=/var/log/dnsmasq.log
+#     mode: "0640"
+#   notify: Restart dnsmasq
+
+- name: Render dnsmasq conf
+  ansible.builtin.template:
+    src: templates/dnsmasq.conf.j2
+    dest: /opt/dnsmasq/dnsmasq.conf
+    mode: "0640"
+  notify: Restart dnsmasq
+
 - name: Install dockurr/dnsmasq
   community.docker.docker_image:
     name: dockurr/dnsmasq
     source: pull
     state: present
 
-- name: Run Docker Container
+- name: Run dnsmasq docker container
   community.docker.docker_container:
     name: dnsmasq_con
     image: dockurr/dnsmasq
-    ports:
-      - "67:67"
-      - "68:68"
+    network_mode: host
+    capabilities:
+      - NET_ADMIN
     detach: true
     restart_policy: unless-stopped

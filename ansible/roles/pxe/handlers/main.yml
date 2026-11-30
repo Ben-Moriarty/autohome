@@ -2,12 +2,12 @@
   ansible.builtin.apt:
     update_cache: true
 
-- name: Reload caddy
+- name: Restart caddy
   ansible.builtin.service:
     name: caddy
     state: restarted
 
-- name: Reload dnsmasq
-  ansible.builtin.service:
-    name: dnsmasq
-    state: restarted
+- name: Restart dnsmasq
+  community.docker.docker_container:
+    name: dnsmasq_con
+    restart: true

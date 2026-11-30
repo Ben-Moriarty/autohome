@@ -1,0 +1,10 @@
+port=0
+dhcp-range=192.168.0.0,proxy
+pxe-service=tag:!ipxe,x86-64_EFI,"EFI network boot",ipxe-amd64.efi
+pxe-service=tag:ipxe,x86-64_EFI,"iPXE",proxmox.ipxe
+dhcp-userclass=set:ipxe,iPXE
+enable-tftp
+tftp-root="/home/{{ ansible_user }}/proxmox-pxe-boot/pxe/tftp"
+log-queries
+log-dhcp
+log-facility=-
