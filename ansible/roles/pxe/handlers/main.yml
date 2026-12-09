@@ -9,5 +9,5 @@
 
 - name: Restart dnsmasq
   community.docker.docker_container:
-    name: dnsmasq_con
+    name: dnsmasq
     restart: true

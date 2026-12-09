@@ -203,7 +203,7 @@
 
 - name: Run dnsmasq docker container
   community.docker.docker_container:
-    name: dnsmasq_con
+    name: dnsmasq
     image: dockurr/dnsmasq
     network_mode: host
     capabilities:
