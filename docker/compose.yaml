@@ -1,0 +1,8 @@
+services:
+  dnsmasq:
+    build: ./pxe-server
+    network_mode: host
+  caddy:
+    build: ./caddy
+    ports: 80:80
+    volumes:
