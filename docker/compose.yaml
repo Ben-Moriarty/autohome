@@ -5,4 +5,4 @@ services:
   caddy:
     build: ./caddy
     ports: 80:80
-    volumes:
+    volumes: /var/http/proxmox-pxe-boot:/var/http
