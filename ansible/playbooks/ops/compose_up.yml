@@ -1,0 +1,7 @@
+- name: Compose up
+  hosts: localhost
+  become: true
+  tasks:
+    - name: Compose up
+      community.docker.docker_compose_v2:
+        project_src: "{{ playbook_dir }}/../../../docker"

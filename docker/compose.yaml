@@ -2,7 +2,11 @@ services:
   dnsmasq:
     build: ./pxe-server
     network_mode: host
+    cap_add:
+      - NET_ADMIN
   caddy:
     build: ./caddy
-    ports: 80:80
-    volumes: /var/http/proxmox-pxe-boot:/var/http
+    ports:
+      - 80:80
+    volumes:
+      - /var/http/proxmox-pxe-boot:/var/http
